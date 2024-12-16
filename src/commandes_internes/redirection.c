@@ -188,5 +188,9 @@ int redirection(cmd_redirection *cmdredirect)
         return 1;
     }
 
-    return ret;
+
+
+    return 0 ;
+
 }
+

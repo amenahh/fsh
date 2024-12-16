@@ -171,6 +171,9 @@ void gestion_cmd(char **args, commandeStruct *cmdstruct)
         {
             perror("erreur remplissage pipe");
         }
+    }else if(rechercheDansArgs(";", args)){
+        
+
     }
     else
     {
