@@ -103,21 +103,22 @@ void gestion_cmd(char **args, commandeStruct *cmdstruct)
     // }
     else if (rechercheDansArgs(";", args))
     {
-        int debutBloc = -1, finBloc = -1;
+        
         bool pvoutbloc = false;
+        int profondeurBloc = 0 ;
 
         // arriver a la fin du bloc
         for (int i = 0; args[i] != NULL; i++)
         {
             if (strcmp(args[i], "{") == 0)
             {
-                debutBloc = i;
+                profondeurBloc++;
             }
-            else if (strcmp(args[i], "}") == 0 && debutBloc != -1)
+            else if (strcmp(args[i], "}") == 0)
             {
-                finBloc = i;
+                profondeurBloc--;
             }
-            if (strcmp(args[i], ";") == 0 && ((debutBloc == -1 || i < debutBloc || i > finBloc)))
+            if (strcmp(args[i], ";") == 0 && profondeurBloc == 0 )
             {
                 pvoutbloc = true;
                 break;
