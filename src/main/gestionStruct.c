@@ -17,6 +17,10 @@
 #define ARG_MAX 512
 // #include <stdbool.h>
 
+
+
+
+
 size_t tailleArgs(char **args)
 {
     size_t taille = 0;
@@ -271,8 +275,45 @@ cmd_pipe *remplissageCmdPipe(char **args)
 // cat fichier.txt | sort | head -n 5 | ftype fichier.txt
 //  cat fichier.txt | sort | head -n 5
 
-void remplissageCmdStructurees(char **args, commandeStruct *cmdStruct)
+int degre_imbrication(char** args){
+    int imbrication = 0;
+    for (int i = 0; args[i] != NULL; i++){
+        if(strcmp(args[i], "{") == 0){
+            imbrication++;
+        }else if (strcmp(args[i], "}") == 0){
+            imbrication--;
+        }
+    }
+    return imbrication;
+}
+
+
+bool verifier_Syntaxe(char**args){
+    int i = 0;
+    int imbrication = degre_imbrication(args);
+    if(imbrication != 0){
+        //perror("degré imbrication non nul");
+        return false;
+    }else if (strcmp(args[tailleArgs(args) -2] , ";") == 0) {
+        return false;
+    }
+    while(args[i] != NULL){
+        if (strchr(args[i],';') != NULL && strlen(args[i]) > 1){
+                //perror("pas un seul point virgule");
+                return false;
+        }
+        i++;
+    }
+    return true;
+
+}
+int remplissageCmdStructurees(char **args, commandeStruct *cmdStruct)
 {
+    if(!verifier_Syntaxe(args)){
+        //perror("Syntaxe error");
+        cmdStruct->cmdsStruc = NULL;
+        return 2;
+    }
     cmdStruct->cmdsStruc = malloc(sizeof(commandeStruct *) * ARG_MAX);
     // printf("cmd->type dans remplissageCmdStructurees [%d]\n", cmdStruct->type);
     int nbCommandes = decoupe_args(args, cmdStruct->cmdsStruc, ARG_MAX);
@@ -281,7 +322,7 @@ void remplissageCmdStructurees(char **args, commandeStruct *cmdStruct)
     {
         freeCmdStruct(cmdStruct);
         perror("Erreur découpages commandes structurées");
-        return;
+        return 1;
     }
     cmdStruct->nbCommandes = nbCommandes;
     // ! en mettant realloc ca marche plus mais c'est pas grave ya pas de pertes au final
@@ -305,6 +346,7 @@ void remplissageCmdStructurees(char **args, commandeStruct *cmdStruct)
     // }
     // free(tmp);
     cmdStruct->type = CMD_STRUCT;
+    return 0 ;
 }
 
 cmdFor *make_for(char **args)

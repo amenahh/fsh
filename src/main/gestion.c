@@ -129,7 +129,11 @@ void gestion_cmd(char **args, commandeStruct *cmdstruct)
         if (pvoutbloc)
         {
 
-            remplissageCmdStructurees(args, cmdstruct);
+            int res =remplissageCmdStructurees(args, cmdstruct);
+            if (res == 2){
+                perror("Syntaxe");
+                return;
+            }
             if (cmdstruct->cmdsStruc == NULL)
             {
                 perror("Erreur d'allocation de mémoire ou découpage des arguments échoué");
@@ -317,10 +321,20 @@ int fsh(char *chemin, int *dernier_exit, commandeStruct *cmdstruct)
         ret = cmd_extern(cmdstruct->cmdSimple);
         return ret;
     }
-    else if (cmdstruct->type == CMD_STRUCT && cmdstruct->cmdsStruc != NULL)
+    else if (cmdstruct->type == CMD_STRUCT)
     {
-        ret = execCmdStruct(cmdstruct->cmdsStruc, cmdstruct->nbCommandes, chemin);
-        return ret;
+       
+        if(cmdstruct->cmdsStruc == NULL){
+            write(2, "Commande Structurée : Syntaxe error\n", strlen("Commande Structurée : Syntaxe error\n"));
+            ret = 2;
+            return ret;
+            
+        }else{
+            ret = execCmdStruct(cmdstruct->cmdsStruc, cmdstruct->nbCommandes, chemin);
+            return ret;
+
+        }
+               
     }
     else if (cmdstruct->type == IF && cmdstruct->cmdIf != NULL)
     {

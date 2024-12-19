@@ -74,6 +74,10 @@ int main(void)
                 free(v_exit);
             exit(dernier_exit);
         }
+        if (input == NULL || strlen(input) == 0 || strspn(input, " \t\n") == strlen(input))
+        {
+            continue;
+        }
 
         // Mettre input sous forme de tableau
         char *args[ARG_MAX] = {NULL};

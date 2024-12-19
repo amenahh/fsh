@@ -9,47 +9,6 @@
 #include "../../utils/freeStruct.h"
 #include "../../utils/gestion.h"
 
-int degre_imbricatio(char** args){
-    int imbrication = 0;
-    for (int i = 0; args[i] != NULL; i++){
-        if(strcmp(args[i], "{") == 0){
-            imbrication++;
-        }else if (strcmp(args[i], "}") == 0){
-            imbrication--;
-        }
-    }
-    return imbrication;
-}
-
-bool verifier_Syntaxe(char**args){
-    bool dernier_arg_pv = false;
-    int imbrication = degre_imbricatio(args);
-    if(imbrication != 0){
-        perror("degré imbrication non nul");
-        return false;
-    }
-    for (int i = 0; args[i] != NULL; i++)
-    {
-        if (strcmp(args[i], ";") == 0){
-            if(dernier_arg_pv){
-                perror("pas un seul point virgule");
-                return false;
-            }
-            dernier_arg_pv = true;
-        }else {
-            dernier_arg_pv = false;
-        }
-
-    }   
-
-    if(dernier_arg_pv){
-        perror("le dernier argument doit pas etre ;");
-        return false;
-    }
-    return true;
-    
-}
-
 
 
 int trouver_fin_bloc(char** args , int debut){
@@ -95,11 +54,6 @@ int decoupe_commande(char **commande, commandeStruct **cmds, int *nbCmds, int ma
 
 int decoupe_args(char **args, commandeStruct **cmds, int maxcmds)
 {
-
-    if(!verifier_Syntaxe(args)){
-        perror("Syntaxe error");
-        return 2;
-    }
     // perror("decoupe_args");
     size_t taille = tailleArgs(args);
     int debut = 0;
