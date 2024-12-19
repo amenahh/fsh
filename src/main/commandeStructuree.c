@@ -36,6 +36,8 @@ bool verifier_Syntaxe(char**args){
                 return false;
             }
             dernier_arg_pv = true;
+        }else {
+            dernier_arg_pv = false;
         }
 
     }   
